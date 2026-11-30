@@ -380,9 +380,6 @@ export function PortfolioSite() {
               ))}
             </div>
             <div className="featured-links">
-              <a className="text-link" href={profile.figmaCobratickUrl} target="_blank" rel="noreferrer">
-                Ver diseño en Figma <ArrowUpRight size={14} />
-              </a>
               <a className="text-link" href="#contacto">
                 Hablemos del producto <ArrowRight size={14} />
               </a>

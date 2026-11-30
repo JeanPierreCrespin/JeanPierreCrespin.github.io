@@ -73,7 +73,6 @@ export const profile = {
   /** PDF local en /public (Jean_Pierre_Crespin_Huaman_CV_Backend_AI_Assisted_2026_11_12.pdf). */
   cvPath: '/cv.pdf',
   cvSourceUrl: '/cv.pdf',
-  figmaCobratickUrl: 'https://www.figma.com/design/YrtM6f4x22i6t563vQ4ADY/Cobratick',
   /** Nombre a escala hero (sin segundo apellido para escaneo). */
   heroBrand: 'Jean Pierre Crespin',
   heroHeadline: 'Diseño y construyo productos digitales de principio a fin.',
