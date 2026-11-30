@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="180" height="180" rx="36" fill="#17231F"/>
+  <rect x="8" y="8" width="164" height="164" rx="28" stroke="#C4F45B" stroke-opacity="0.24" stroke-width="2"/>
+  <text x="34" y="114" fill="#F3F3ED" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="800" letter-spacing="-5">JP</text>
+  <circle cx="139" cy="108" r="10" fill="#C4F45B"/>
+</svg>
