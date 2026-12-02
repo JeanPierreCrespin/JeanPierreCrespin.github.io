@@ -82,7 +82,7 @@ export const profile = {
   summaryShort:
     'Software Engineer con más de 5 años de experiencia desarrollando soluciones digitales. Trabajo en backend, frontend e infraestructura, conectando arquitectura, experiencia de usuario y tecnología para convertir ideas en productos funcionales y escalables.',
   aboutHeadline: 'Construyo soluciones de software conectando ',
-  aboutHeadlineMuted: 'tecnología, arquitectura y negocio.',
+  aboutHeadlineMuted: 'tecnología y negocio.',
   aboutDescription:
     'Ingeniero de software con trayectoria en banca, seguros y productos digitales. Especializado en backend (microservicios, APIs, seguridad e integraciones) y con foco creciente en frontend, infraestructura y automatización. Construyo software mantenible, escalable y orientado a problemas reales.',
 } as const
@@ -111,6 +111,14 @@ export const navItems = [
   { href: '#proyectos', index: '03', label: 'proyectos' },
   { href: '#servicios', index: '04', label: 'servicios' },
   { href: '#trayectoria', index: '05', label: 'trayectoria' },
+] as const
+
+/** Bottom dock on small screens — thumb zone, max 4 destinations. */
+export const mobileDockItems = [
+  { href: '#inicio', id: 'inicio', label: 'Inicio', match: ['inicio', 'sobre-mi'] },
+  { href: '#proyectos', id: 'proyectos', label: 'Proyectos', match: ['proyectos'] },
+  { href: '#trayectoria', id: 'trayectoria', label: 'Trayectoria', match: ['trayectoria'] },
+  { href: '#contacto', id: 'contacto', label: 'Contacto', match: ['contacto'] },
 ] as const
 
 /** @deprecated use skillCategories — kept for gradual migration safety */
@@ -258,11 +266,20 @@ export const cobratick = {
     'Gestión de clientes y cartera activa',
     'Simulación y alta de préstamos con cuotas e interés',
     'Cobro por cuota con confirmación y actualización de saldos',
-    'Diseño de interfaz en Figma y demo interactiva en este portfolio',
+    'Deep links a WhatsApp y demo interactiva en este portfolio',
   ],
   architecture:
-    'Producto integral: app móvil en Flutter con backend Kotlin, persistencia PostgreSQL y servicios Firebase. La demo embebida en este sitio ilustra el flujo principal de UX.',
-  stack: ['Flutter', 'Firebase', 'Kotlin', 'PostgreSQL', 'Figma', 'React demo'],
+    'App móvil Flutter (Riverpod + go_router) sobre Supabase (Auth, Postgres, RLS), con SharedPreferences como fallback local y flujo Spec-Driven en specs/. La demo embebida ilustra el recorrido principal de UX.',
+  stack: [
+    'Flutter',
+    'Dart',
+    'Riverpod',
+    'go_router',
+    'Supabase',
+    'SharedPreferences',
+    'url_launcher',
+    'Spec-Driven Development',
+  ],
 } as const
 
 export const caseStudies: CaseStudy[] = [
@@ -272,13 +289,14 @@ export const caseStudies: CaseStudy[] = [
     type: 'Insurtech & Banca · 2025 — Actualidad',
     organization: 'itti — ueno bank',
     description:
-      'Arquitectura de microservicios y capa BFF para seguros digitales conectados a APIs bancarias de pagos, tarjetas, catálogos, reclamos y consentimientos.',
+      'Arquitectura distribuida en cloud y capa BFF para seguros digitales conectados a APIs bancarias de pagos, tarjetas, catálogos, reclamos y consentimientos.',
     highlights: [
       'Modelo de producto compartido para unificar riesgos, planes y asistencias.',
+      'Persistencia y mensajería AWS (DocumentDB, DynamoDB, PostgreSQL, SQS, SNS, SES) con flujos orientados a eventos.',
       'Acceso a endpoints privados con Kong Gateway y cifrado asimétrico.',
       'Trazabilidad de cotización, emisión, renovación y consulta de pólizas en New Relic.',
     ],
-    tags: ['Kotlin', 'Spring Boot', 'Gradle', 'Kong Gateway', 'Criptografía', 'New Relic'],
+    tags: ['Kotlin', 'Spring Boot', 'AWS', 'DocumentDB', 'SQS', 'Event-driven', 'Kong Gateway', 'New Relic'],
     theme: 'gateway',
   },
   {
@@ -340,9 +358,9 @@ export const infraCapabilities: InfraCapability[] = [
   {
     title: 'Procesamiento asíncrono en cloud',
     description:
-      'Desacople de cargas largas con colas administradas para estabilizar servicios productivos.',
-    evidence: 'Modernización · CDT Soluciones Tecnológicas',
-    tags: ['Google Cloud Tasks', 'Java', 'Quarkus'],
+      'Desacople de cargas con colas y eventos administrados (AWS SQS/SNS y Google Cloud Tasks) para estabilizar servicios productivos.',
+    evidence: 'itti — ueno bank · CDT Soluciones Tecnológicas',
+    tags: ['AWS SQS/SNS', 'Google Cloud Tasks', 'Event-driven'],
   },
   {
     title: 'Observabilidad y calidad continua',
@@ -418,14 +436,16 @@ export const experiences: ExperienceItem[] = [
     role: 'Backend Engineer (Semi Senior)',
     company: 'itti — ueno bank',
     location: 'Remoto',
-    summary: 'Ownership de servicios de seguros y BFFs en un entorno bancario regulado.',
+    summary:
+      'Ownership de seguros y BFFs sobre arquitectura distribuida cloud en un entorno bancario regulado.',
     achievements: [
       'Levantar y evolucionar el dominio de seguros desde cero junto al equipo de plataforma.',
+      'Operar persistencia y mensajería AWS (DocumentDB, DynamoDB, PostgreSQL, SQS, SNS, SES) con arquitectura orientada a eventos.',
       'Blindar integraciones bancarias sensibles con gateway, auth y cifrado de punta a punta.',
-      'Incorporar AI-Assisted y Spec-Driven Development al flujo diario de entrega.',
+      'Incorporar desarrollo asistido por IA (SDD, Cursor, GitHub Copilot) al flujo diario de entrega.',
       'Mantener calidad con New Relic, SonarQube y pipelines de CI/CD.',
     ],
-    stack: ['Kotlin', 'Spring Boot', 'Kong Gateway', 'New Relic', 'Spec Kit'],
+    stack: ['Kotlin', 'Spring Boot', 'AWS', 'DocumentDB', 'SQS/SNS', 'Kong Gateway', 'Spec Kit'],
   },
   {
     years: 'AGO 2024 — ENE 2025',

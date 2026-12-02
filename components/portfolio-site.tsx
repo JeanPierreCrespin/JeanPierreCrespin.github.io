@@ -11,19 +11,22 @@ import {
   Copy,
   Cpu,
   Download,
+  FolderKanban,
   GitBranch,
   Globe2,
+  Home,
   Layers,
   Menu,
   MessageCircle,
   Moon,
   Phone,
+  Route,
   Server,
   Sparkles,
   Sun,
   X,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type ThemeMode = 'dark' | 'light'
 
@@ -51,6 +54,7 @@ import {
   education,
   experiences,
   infraCapabilities,
+  mobileDockItems,
   navItems,
   profile,
   profileIndicators,
@@ -67,14 +71,24 @@ const serviceIcons = {
   mvp: Sparkles,
 } as const
 
+const mobileDockIcons = {
+  inicio: Home,
+  proyectos: FolderKanban,
+  trayectoria: Route,
+  contacto: MessageCircle,
+} as const
+
 export function PortfolioSite() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null)
   const [activeSection, setActiveSection] = useState('inicio')
   const [cvOpen, setCvOpen] = useState(false)
   const [theme, setTheme] = useState<ThemeMode>('dark')
+  const [dockHidden, setDockHidden] = useState(false)
+  const lastScrollY = useRef(0)
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
   const cvHref = `${basePath}${profile.cvPath}`
+  const dockVisible = !cvOpen && !menuOpen
 
   useEffect(() => {
     setTheme(readTheme())
@@ -148,8 +162,34 @@ export function PortfolioSite() {
     }
   }, [menuOpen])
 
+  useEffect(() => {
+    lastScrollY.current = window.scrollY
+
+    function onScroll() {
+      const current = window.scrollY
+      const delta = current - lastScrollY.current
+
+      if (current < 24) {
+        setDockHidden(false)
+      } else if (delta > 8) {
+        setDockHidden(true)
+      } else if (delta < -8) {
+        setDockHidden(false)
+      }
+
+      lastScrollY.current = current
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  function dockItemActive(match: readonly string[]) {
+    return match.includes(activeSection)
+  }
+
   return (
-    <main>
+    <main className="has-mobile-dock">
       <header className="site-header">
         <a className="wordmark" href="#inicio" aria-label={`${profile.fullName}, inicio`}>
           {profile.initials}
@@ -626,6 +666,36 @@ export function PortfolioSite() {
           <a href="#inicio">VOLVER ARRIBA ↑</a>
         </div>
       </footer>
+
+      <nav
+        className={[
+          'mobile-dock',
+          dockHidden ? 'is-hidden' : '',
+          !dockVisible ? 'is-concealed' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        aria-label="Navegación rápida"
+        aria-hidden={!dockVisible}
+      >
+        {mobileDockItems.map((item) => {
+          const Icon = mobileDockIcons[item.id]
+          const active = dockItemActive(item.match)
+          return (
+            <a
+              key={item.href}
+              href={item.href}
+              className={active ? 'is-active' : undefined}
+              aria-current={active ? 'true' : undefined}
+              tabIndex={dockVisible ? undefined : -1}
+              onClick={() => setMenuOpen(false)}
+            >
+              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>{item.label}</span>
+            </a>
+          )
+        })}
+      </nav>
 
       {cvOpen ? (
         <div
