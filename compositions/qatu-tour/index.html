@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1440, height=900" />
+  <title>Q'atu tour</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 1440px;
+      height: 900px;
+      overflow: hidden;
+      background: #fff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      color: #111827;
+    }
+    #stage { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #fff; }
+    .scene {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none; background: #fff;
+    }
+
+    /* —— Navbar (fiel a Q'ATU real) —— */
+    .topbar {
+      height: 72px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .logo {
+      flex-shrink: 0;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.025em;
+    }
+    .search-combo {
+      flex: 1;
+      max-width: 560px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .search-combo .loc {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      padding: 0 10px 0 12px;
+      border-right: 1px solid #e5e7eb;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .search-combo .loc svg { color: #6b7280; flex-shrink: 0; }
+    .search-combo .loc .chev { color: #6b7280; margin-left: 2px; }
+    .search-combo .q {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+    .search-combo .go {
+      width: 36px;
+      height: 36px;
+      margin: 4px;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #374151;
+    }
+    .icon-btn .badge {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #111827;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .auth {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 6px;
+    }
+    .auth .ghost {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #111827;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+    .auth .primary {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+    .user {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 8px;
+      padding: 4px 8px 4px 4px;
+      border-radius: 999px;
+      color: #111827;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #111827;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .user .chev { color: #6b7280; display: inline-flex; }
+
+    .page { height: calc(900px - 72px); background: #fff; }
+    .home-body { display: grid; grid-template-columns: 260px 1fr; height: 100%; }
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      padding: 18px 14px;
+    }
+    .sidebar h4 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #111827;
+    }
+    .cat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #374151;
+      margin-bottom: 2px;
+    }
+    .cat svg { color: #6b7280; flex-shrink: 0; }
+    .cat .new {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: #111827;
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+    .cat.is-active { background: #f3f4f6; color: #111827; font-weight: 600; }
+    .main { padding: 16px 22px 20px; overflow: hidden; }
+    .hero {
+      height: 280px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      background: #0f172a center/cover no-repeat;
+      position: relative;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(15,23,42,0.35), transparent 55%);
+    }
+    .hero-card {
+      position: absolute;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+      width: 300px;
+      padding: 22px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.97);
+      box-shadow: 0 12px 32px rgba(15,23,42,0.18);
+    }
+    .hero-card strong { display: block; font-size: 24px; margin-bottom: 6px; letter-spacing: -0.03em; }
+    .hero-card p { margin: 0 0 14px; color: #4b5563; font-size: 14px; }
+    .hero-card span {
+      display: inline-flex;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .hero-nav {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .hero-nav .arr {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      display: grid;
+      place-items: center;
+      color: #111827;
+      font-size: 18px;
+    }
+    .hero-nav .arr.l { left: 14px; }
+    .hero-nav .arr.r { right: 14px; }
+    .hero-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 1;
+    }
+    .hero-dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.45);
+      display: block;
+    }
+    .hero-dots i.on { background: #fff; width: 18px; border-radius: 999px; }
+
+    .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+    .head h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .head small, .head a { color: #111827; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card {
+      position: relative;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 220px;
+    }
+    .card img { width: 100%; height: 124px; object-fit: cover; display: block; background: #e5e7eb; }
+    .heart {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.94);
+      display: grid;
+      place-items: center;
+      color: #111827;
+    }
+    .card-body { padding: 10px 12px 12px; }
+    .card-body strong { display: block; font-size: 13px; line-height: 1.3; min-height: 34px; margin-bottom: 6px; }
+    .card-body em { font-style: normal; font-weight: 800; color: #111827; font-size: 15px; }
+    .card-body span { display: block; margin-top: 3px; font-size: 12px; color: #6b7280; }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.7fr 0.7fr 1fr auto auto;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #fff;
+      margin-bottom: 14px;
+    }
+    .filter-bar label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .filter-bar label span {
+      height: 34px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      color: #111827;
+      font-size: 13px;
+    }
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+    }
+    .btn.primary { background: #111827; color: #fff; border-color: #111827; }
+    .crumbs { font-size: 12px; color: #6b7280; margin-bottom: 10px; }
+    .detail {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      padding: 18px 24px;
+      height: 100%;
+    }
+    .gallery { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px; }
+    .gallery-main {
+      height: 340px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e5e7eb;
+      margin-bottom: 10px;
+    }
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumbs { display: flex; gap: 8px; }
+    .thumbs img {
+      width: 78px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+    .detail-info h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.03em; }
+    .price { font-size: 30px; font-weight: 800; color: #111827; margin-bottom: 8px; }
+    .meta { color: #6b7280; font-size: 13px; margin-bottom: 14px; }
+    .desc { color: #4b5563; font-size: 14px; line-height: 1.55; margin: 0 0 16px; max-width: 520px; }
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .specs div {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: fit-content;
+    }
+    .seller { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .stack-btns { display: flex; flex-direction: column; gap: 8px; }
+    .stack-btns .btn { width: 100%; height: 42px; }
+    .cart, .checkout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      padding: 22px 28px;
+      height: 100%;
+    }
+    .box {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .box h2 { margin: 0 0 16px; font-size: 28px; letter-spacing: -0.03em; }
+    .line {
+      display: grid;
+      grid-template-columns: 72px 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 12px;
+    }
+    .line img { width: 72px; height: 56px; object-fit: cover; border-radius: 8px; }
+    .summary div { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #4b5563; }
+    .summary .total { color: #111827; font-size: 18px; font-weight: 800; margin-top: 8px; }
+    .note { font-size: 12px; color: #6b7280; margin-top: 10px; }
+    .modal-layer {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: grid;
+      place-items: center;
+    }
+    .modal {
+      width: 420px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15,23,42,0.25);
+    }
+    .modal h3 { margin: 0 0 8px; color: #059669; font-size: 22px; }
+    .modal p { margin: 0 0 10px; color: #4b5563; font-size: 14px; }
+    .modal code { display: block; font-size: 11px; color: #6b7280; margin-bottom: 14px; word-break: break-all; }
+    .chat { display: grid; grid-template-columns: 320px 1fr; height: 100%; }
+    .chat-list { background: #fff; border-right: 1px solid #e5e7eb; padding: 16px; }
+    .chat-list h2 { margin: 0 0 14px; font-size: 22px; }
+    .thread {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      margin-bottom: 8px;
+    }
+    .thread .ava {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: #111827;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chat-pane { display: flex; flex-direction: column; background: #fff; }
+    .chat-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chat-body {
+      flex: 1;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .bubble {
+      max-width: 58%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+    .bubble.me { align-self: flex-end; background: #334155; color: #fff; border-color: #334155; }
+    .composer {
+      margin: 12px;
+      height: 46px;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 10px;
+      background: #fff;
+      color: #9ca3af;
+    }
+    .pager {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      align-items: center;
+      color: #4b5563;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <!-- Shared icon snippets via repeated inline SVG for fidelity -->
+
+    <!-- 1 HOME (guest) -->
+    <section class="scene" id="scene-home">
+      <div class="topbar">
+        <div class="logo">Q'ATU</div>
+        <div class="search-combo">
+          <div class="loc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Cochabamba
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="q">Busca en Q'ATU</div>
+          <div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+        </div>
+        <div class="actions">
+          <div class="icon-btn" title="Favoritos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></div>
+          <div class="icon-btn" title="Mensajes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H7l-3 3V6z"/></svg></div>
+          <div class="icon-btn" title="Carrito"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2l2-7H7.2"/></svg></div>
+          <div class="auth"><span class="ghost">Iniciar sesión</span><span class="primary">Registrarse</span></div>
+        </div>
+      </div>
+      <div class="page home-body">
+        <aside class="sidebar">
+          <h4>Categorías</h4>
+          <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13l2-5h14l2 5v6h-2v-2H5v2H3v-6z"/><path d="M7 8l1.5-3h7L17 8"/></svg> Auto, Ruedas y Barcos</div>
+          <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l9-6 9 6v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z"/></svg> Inmuebles <span class="new">NUEVO</span></div>
+          <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg> Casa y Jardín</div>
+          <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 6h8l2 4v10H6V10l2-4z"/><path d="M9 14h6"/></svg> Moda y Belleza</div>
+          <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg> Electrónica</div>
+          <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg> Deportes y Ocio</div>
+          <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19V5l8 4 8-4v14l-8 4-8-4z"/></svg> Libros, Música y Cine</div>
+          <div class="cat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg> Bebés y Niños</div>
+        </aside>
+        <div class="main">
+          <div class="hero" style="background-image:url('./assets/hero-store.jpg')">
+            <div class="hero-card">
+              <strong>Ruedas para cada ruta</strong>
+              <p>Bicicletas de segunda mano revisadas</p>
+              <span>Ver bicicletas</span>
+            </div>
+            <div class="hero-nav"><span class="arr l">‹</span><span class="arr r">›</span></div>
+            <div class="hero-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="head"><h2>Galería</h2><a href="#">Ver todo</a></div>
+          <div class="grid">
+            <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-electric.jpg" alt=""><div class="card-body"><strong>Bicicleta eléctrica plegable de 20"</strong><em>720 €</em><span>Sevilla, España</span></div></article>
+            <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-kids.jpg" alt=""><div class="card-body"><strong>Bicicleta infantil de 20" con ruedines</strong><em>95 €</em><span>Zaragoza, España</span></div></article>
+            <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-gravel.jpg" alt=""><div class="card-body"><strong>Bicicleta gravel de aluminio con portabultos</strong><em>640 €</em><span>Bilbao, España</span></div></article>
+            <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-spin.jpg" alt=""><div class="card-body"><strong>Bicicleta estática de spinning</strong><em>180 €</em><span>Murcia, España</span></div></article>
+            <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-bmx.jpg" alt=""><div class="card-body"><strong>Bicicleta BMX freestyle de 20"</strong><em>210 €</em><span>Granada, España</span></div></article>
+            <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-city.jpg" alt=""><div class="card-body"><strong>Bicicleta de paseo con cesta y luces</strong><em>165 €</em><span>Santander, España</span></div></article>
+            <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-mtb.jpg" alt=""><div class="card-body"><strong>Bicicleta de montaña doble suspensión</strong><em>540 €</em><span>Toledo, España</span></div></article>
+            <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/car-wagon.jpg" alt=""><div class="card-body"><strong>Familiar diésel 2.0 TDI, 145.000 km</strong><em>7900 €</em><span>Madrid, España</span></div></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 CATALOG (guest) -->
+    <section class="scene" id="scene-catalog">
+      <div class="topbar">
+        <div class="logo">Q'ATU</div>
+        <div class="search-combo">
+          <div class="loc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Cochabamba
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="q">bicicleta</div>
+          <div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+        </div>
+        <div class="actions">
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H7l-3 3V6z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2l2-7H7.2"/></svg></div>
+          <div class="auth"><span class="ghost">Iniciar sesión</span><span class="primary">Registrarse</span></div>
+        </div>
+      </div>
+      <div class="page" style="padding:18px 24px;">
+        <div class="head"><h2>Catálogo</h2><small>131 productos</small></div>
+        <div class="filter-bar">
+          <label>Buscar<span>bicicleta</span></label>
+          <label>Categoría<span>Deportes y Ocio ▾</span></label>
+          <label>Precio min.<span>100</span></label>
+          <label>Precio máx.<span>800</span></label>
+          <label>Ordenar por<span>Más recientes ▾</span></label>
+          <button class="btn primary" type="button">Aplicar</button>
+          <button class="btn" type="button">Limpiar</button>
+        </div>
+        <div class="grid">
+          <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-electric.jpg" alt=""><div class="card-body"><strong>Bicicleta eléctrica plegable de 20"</strong><em>720 €</em><span>Sevilla, España</span></div></article>
+          <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-gravel.jpg" alt=""><div class="card-body"><strong>Bicicleta gravel de aluminio</strong><em>640 €</em><span>Bilbao, España</span></div></article>
+          <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-bmx.jpg" alt=""><div class="card-body"><strong>Bicicleta BMX freestyle</strong><em>210 €</em><span>Granada, España</span></div></article>
+          <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-city.jpg" alt=""><div class="card-body"><strong>Bicicleta de paseo con cesta</strong><em>165 €</em><span>Santander, España</span></div></article>
+          <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-mtb.jpg" alt=""><div class="card-body"><strong>MTB doble suspensión</strong><em>540 €</em><span>Toledo, España</span></div></article>
+          <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-spin.jpg" alt=""><div class="card-body"><strong>Bicicleta estática spinning</strong><em>180 €</em><span>Murcia, España</span></div></article>
+          <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-kids.jpg" alt=""><div class="card-body"><strong>Bicicleta infantil con ruedines</strong><em>95 €</em><span>Zaragoza, España</span></div></article>
+          <article class="card"><span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></span><img src="./assets/bike-electric.jpg" alt=""><div class="card-body"><strong>Eléctrica plegable · destacada</strong><em>720 €</em><span>Sevilla, España</span></div></article>
+        </div>
+        <div class="pager"><span class="btn">Anterior</span><span>Página 1 de 11 (131 productos)</span><span class="btn">Siguiente</span></div>
+      </div>
+    </section>
+
+    <!-- 3 DETAIL (auth) -->
+    <section class="scene" id="scene-detail">
+      <div class="topbar">
+        <div class="logo">Q'ATU</div>
+        <div class="search-combo">
+          <div class="loc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Cochabamba
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="q">Busca en Q'ATU</div>
+          <div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+        </div>
+        <div class="actions">
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H7l-3 3V6z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2l2-7H7.2"/></svg></div>
+          <div class="user"><span class="avatar">PI</span> pierre <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+      </div>
+      <div class="page detail">
+        <div>
+          <div class="crumbs">Inicio &gt; Catálogo &gt; Artículo</div>
+          <div class="gallery">
+            <div class="gallery-main"><img src="./assets/bike-electric.jpg" alt=""></div>
+            <div class="thumbs">
+              <img src="./assets/bike-electric.jpg" alt="">
+              <img src="./assets/bike-city.jpg" alt="">
+            </div>
+          </div>
+          <div class="detail-info" style="margin-top:14px;">
+            <h1>Bicicleta eléctrica plegable de 20"</h1>
+            <div class="price">720 €</div>
+            <div class="meta">Como nuevo · Sevilla, España · 27/11/2026</div>
+            <p class="desc">Motor 250W, batería 36V y autonomía estimada de 60 km. Ideal para ciudad; se pliega para transporte y almacenamiento.</p>
+            <div class="specs">
+              <div><strong>Autonomía</strong><br>60 km</div>
+              <div><strong>Rueda</strong><br>20 pulgadas</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="seller">
+            <div class="avatar">MD</div>
+            <div><strong>Marcos Delgado</strong><br><span style="color:#6b7280;font-size:12px;">Miembro desde 2025</span></div>
+            <span class="btn" style="margin-left:auto;">Seguir</span>
+          </div>
+          <div class="stack-btns">
+            <span class="btn primary">Añadir al carrito</span>
+            <span class="btn primary">Comprar ya</span>
+            <span class="btn">Escribir mensaje</span>
+            <span class="btn">Añadir a favoritos</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 CART -->
+    <section class="scene" id="scene-cart">
+      <div class="topbar">
+        <div class="logo">Q'ATU</div>
+        <div class="search-combo">
+          <div class="loc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Cochabamba
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="q">Busca en Q'ATU</div>
+          <div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+        </div>
+        <div class="actions">
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H7l-3 3V6z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2l2-7H7.2"/></svg><span class="badge">1</span></div>
+          <div class="user"><span class="avatar">PI</span> pierre <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+      </div>
+      <div class="page cart">
+        <div class="box">
+          <div class="crumbs">Inicio &gt; Carrito</div>
+          <h2>Tu carrito</h2>
+          <div class="line">
+            <img src="./assets/bike-gravel.jpg" alt="">
+            <div><strong>Bicicleta gravel de aluminio con portabultos</strong><br><span style="color:#6b7280;font-size:13px;">Precio unitario: 640</span></div>
+            <span class="btn">− 1 +</span>
+            <strong>$640.00</strong>
+          </div>
+          <a href="#" style="color:#111827;font-size:13px;font-weight:600;">Seguir comprando</a>
+        </div>
+        <div class="box summary">
+          <h2 style="font-size:20px;">Resumen del pedido</h2>
+          <div><span>Subtotal</span><span>$640.00</span></div>
+          <div><span>Envío</span><span>Gratis</span></div>
+          <div class="total"><span>Total</span><span>$640.00</span></div>
+          <span class="btn primary" style="width:100%;margin-top:12px;">Proceder al pago</span>
+          <span class="btn" style="width:100%;">Vaciar carrito</span>
+          <p class="note">Pago simulado, no se realizará ningún cobro</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 CHECKOUT + MODAL -->
+    <section class="scene" id="scene-checkout">
+      <div class="topbar">
+        <div class="logo">Q'ATU</div>
+        <div class="search-combo">
+          <div class="loc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Cochabamba
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="q">Busca en Q'ATU</div>
+          <div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+        </div>
+        <div class="actions">
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H7l-3 3V6z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2l2-7H7.2"/></svg><span class="badge">1</span></div>
+          <div class="user"><span class="avatar">PI</span> pierre <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+      </div>
+      <div class="page checkout">
+        <div class="box">
+          <div class="crumbs">Inicio &gt; Carrito &gt; Checkout</div>
+          <h2>Finalizar compra</h2>
+          <div class="line">
+            <img src="./assets/bike-gravel.jpg" alt="">
+            <div><strong>Bicicleta gravel de aluminio con portabultos</strong><br><span style="color:#6b7280;font-size:13px;">1 × 640,00 €</span></div>
+            <span></span>
+            <strong>640,00 €</strong>
+          </div>
+          <a href="#" style="color:#111827;font-size:13px;font-weight:600;">Volver al carrito</a>
+        </div>
+        <div class="box summary">
+          <h2 style="font-size:20px;">Resumen del pedido</h2>
+          <div><span>Subtotal</span><span>640,00 €</span></div>
+          <div><span>Envío</span><span>Gratis</span></div>
+          <div class="total"><span>Total</span><span>640,00 €</span></div>
+          <p class="note">Pago simulado: no se solicitarán datos de tarjeta ni se realizará ningún cobro.</p>
+          <span class="btn primary" style="width:100%;margin-top:12px;">Confirmar pago simulado</span>
+        </div>
+      </div>
+      <div class="modal-layer">
+        <div class="modal">
+          <h3>✓ Compra completada</h3>
+          <p>Tu pago fue simulado correctamente. No se realizó ningún cobro.</p>
+          <code>Orden aa58f87f-86be-4a89-9211-355d5641f150</code>
+          <span class="btn primary" style="width:100%;">Continuar</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 CHAT -->
+    <section class="scene" id="scene-chat">
+      <div class="topbar">
+        <div class="logo">Q'ATU</div>
+        <div class="search-combo">
+          <div class="loc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Cochabamba
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="q">Busca en Q'ATU</div>
+          <div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+        </div>
+        <div class="actions">
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.5 0 5.5 3.5 3.5 7C19 16.65 12 21 12 21z"/></svg></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H7l-3 3V6z"/></svg><span class="badge">1</span></div>
+          <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2l2-7H7.2"/></svg></div>
+          <div class="user"><span class="avatar">PI</span> pierre <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+      </div>
+      <div class="page chat">
+        <div class="chat-list">
+          <h2>Mensajes</h2>
+          <div class="thread">
+            <div class="ava">QA</div>
+            <div><strong>Qatu Admin</strong><br><span style="color:#6b7280;font-size:12px;">Hola soporte · Soporte Qatu</span></div>
+          </div>
+        </div>
+        <div class="chat-pane">
+          <div class="chat-head">
+            <div class="ava" style="width:36px;height:36px;border-radius:999px;background:#111827;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;">QA</div>
+            <div><strong>Qatu Admin</strong><br><span style="color:#6b7280;font-size:12px;">Soporte oficial Qatu · Socket.io</span></div>
+          </div>
+          <div class="chat-body">
+            <div class="bubble me">Hola soporte</div>
+            <div class="bubble">Hola Pierre, ¿en qué podemos ayudarte con tu orden?</div>
+            <div class="bubble me">Confirmé el pago simulado de la gravel. ¿Puedo ver mis órdenes?</div>
+          </div>
+          <div class="composer">📎 &nbsp; Escribe un mensaje… &nbsp;&nbsp; ➤</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      if (!window.gsap) return;
+
+      var scenes = [
+        document.getElementById('scene-home'),
+        document.getElementById('scene-catalog'),
+        document.getElementById('scene-detail'),
+        document.getElementById('scene-cart'),
+        document.getElementById('scene-checkout'),
+        document.getElementById('scene-chat'),
+      ];
+
+      var holds = [3.2, 2.0, 3.6, 2.0, 2.2, 2.0];
+      var fade = 0.45;
+
+      gsap.set(scenes, { opacity: 0, zIndex: 1 });
+      gsap.set(scenes[0], { opacity: 1, zIndex: 2 });
+
+      var tl = gsap.timeline({ paused: true });
+      var t = holds[0];
+
+      for (var i = 0; i < scenes.length - 1; i++) {
+        tl.set(scenes[i + 1], { zIndex: 3 }, t);
+        tl.to(scenes[i + 1], { opacity: 1, duration: fade, ease: 'none' }, t);
+        tl.to(scenes[i], { opacity: 0, duration: fade * 0.85, ease: 'none' }, t + 0.08);
+        tl.set(scenes[i], { zIndex: 1 }, t + fade);
+        tl.set(scenes[i + 1], { zIndex: 2 }, t + fade);
+        t += fade + holds[i + 1];
+      }
+
+      tl.to({}, { duration: 0.5 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['qatu-tour'] = tl;
+    })();
+  </script>
+</body>
+</html>
