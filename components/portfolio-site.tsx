@@ -46,10 +46,13 @@ function applyTheme(theme: ThemeMode) {
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f5f2' : '#0b0d10')
 }
+import { ArchitectureExplorer } from '@/components/architecture-explorer'
 import { CobratickDemo } from '@/components/cobratick-demo'
+import { QatuHyperframe } from '@/components/qatu-hyperframe'
 import {
   caseStudies,
   cobratick,
+  cobratickArchitectureMap,
   contactIntents,
   education,
   experiences,
@@ -58,6 +61,8 @@ import {
   navItems,
   profile,
   profileIndicators,
+  qatu,
+  qatuArchitectureMap,
   services,
   skillCategories,
 } from '@/data/portfolio'
@@ -83,12 +88,19 @@ export function PortfolioSite() {
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null)
   const [activeSection, setActiveSection] = useState('inicio')
   const [cvOpen, setCvOpen] = useState(false)
+  const [archTarget, setArchTarget] = useState<'qatu' | 'cobratick' | null>(null)
   const [theme, setTheme] = useState<ThemeMode>('dark')
   const [dockHidden, setDockHidden] = useState(false)
   const lastScrollY = useRef(0)
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
   const cvHref = `${basePath}${profile.cvPath}`
-  const dockVisible = !cvOpen && !menuOpen
+  const dockVisible = !cvOpen && !archTarget && !menuOpen
+  const archMap =
+    archTarget === 'qatu'
+      ? qatuArchitectureMap
+      : archTarget === 'cobratick'
+        ? cobratickArchitectureMap
+        : null
 
   useEffect(() => {
     setTheme(readTheme())
@@ -420,12 +432,65 @@ export function PortfolioSite() {
               ))}
             </div>
             <div className="featured-links">
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => setArchTarget('cobratick')}
+              >
+                Ver arquitectura <ArrowRight size={14} />
+              </button>
               <a className="text-link" href="#contacto">
                 Hablemos del producto <ArrowRight size={14} />
               </a>
             </div>
           </div>
           <CobratickDemo />
+        </article>
+
+        <article className="featured-project is-qatu">
+          <div className="featured-copy">
+            <span className="featured-status">{qatu.status}</span>
+            <h3>{qatu.name}</h3>
+            <p>{qatu.description}</p>
+            <p className="featured-problem">
+              <strong>Problema.</strong> {qatu.problem}
+            </p>
+            <ul className="featured-list">
+              {qatu.features.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p className="featured-architecture">
+              <strong>Arquitectura.</strong> {qatu.architecture}
+            </p>
+            <div className="tag-list">
+              {qatu.stack.map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
+            </div>
+            <div className="featured-links">
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => setArchTarget('qatu')}
+              >
+                Ver arquitectura <ArrowRight size={14} />
+              </button>
+              <a
+                className="text-link"
+                href={qatu.demoUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Abrir demo Q&apos;atu <ArrowUpRight size={14} />
+              </a>
+              <a className="text-link" href="#contacto">
+                Hablemos del producto <ArrowRight size={14} />
+              </a>
+            </div>
+            <p className="featured-note">{qatu.demoNote}</p>
+          </div>
+          <QatuHyperframe />
         </article>
 
         <div className="project-group-label">
@@ -696,6 +761,15 @@ export function PortfolioSite() {
           )
         })}
       </nav>
+
+      {archMap ? (
+        <ArchitectureExplorer
+          open
+          map={archMap}
+          defaultSelectedId={archTarget === 'cobratick' ? 'app' : 'client'}
+          onClose={() => setArchTarget(null)}
+        />
+      ) : null}
 
       {cvOpen ? (
         <div

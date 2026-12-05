@@ -269,7 +269,7 @@ export const cobratick = {
     'Deep links a WhatsApp y demo interactiva en este portfolio',
   ],
   architecture:
-    'App móvil Flutter (Riverpod + go_router) sobre Supabase (Auth, Postgres, RLS), con SharedPreferences como fallback local y flujo Spec-Driven en specs/. La demo embebida ilustra el recorrido principal de UX.',
+    'App Flutter (Riverpod + go_router) con modo dual: Supabase Auth/Postgres/RLS o LocalStore; WhatsApp y tel solo como deep links.',
   stack: [
     'Flutter',
     'Dart',
@@ -281,6 +281,242 @@ export const cobratick = {
     'Spec-Driven Development',
   ],
 } as const
+
+export type ArchitectureTone = 'fe' | 'be' | 'edge' | 'id' | 'data' | 'ext' | 'local'
+
+export type ArchitectureNode = {
+  id: string
+  label: string
+  detail: string
+  tone: ArchitectureTone
+  lane: 'person' | 'entry' | 'app' | 'services'
+  group?: string
+  role: string
+}
+
+export type ArchitectureMap = {
+  title: string
+  subtitle: string
+  readOrder: string
+  platformLabel: string
+  toneLabels: Record<ArchitectureTone, string>
+  legend: ReadonlyArray<{ tone: ArchitectureTone; label: string }>
+  serviceGroups: ReadonlyArray<{ id: string; label: string }>
+  nodes: ReadonlyArray<ArchitectureNode>
+}
+
+export const qatu = {
+  name: "Q'atu",
+  status: 'Capstone · Error404 / Jala University',
+  problem:
+    'En mercados locales, oferta y demanda se dispersan en canales informales. Se necesita un marketplace con identidad, mensajería y moderación — sin comisiones ni pasarela de pago real.',
+  description:
+    'Marketplace full stack para compra-venta regional: descubrimiento por catálogo, confianza con auth y chat en tiempo real, y un flujo de compra simulado de punta a punta.',
+  features: [
+    'Catálogo con categorías, filtros, ordenamiento y paginación',
+    'Favoritos, chat en tiempo real (Socket.io) y roles usuario / vendedor / admin',
+    'SSO con Keycloak (JWT, OAuth Google/GitHub)',
+    'Carrito, checkout simulado y media con Cloudinary',
+    'Despliegue containerizado DEV/PROD con pipeline de imágenes',
+  ],
+  architecture:
+    'Cliente Vite (MVVM) + API Express (Clean Architecture), Keycloak OIDC/JWKS, MySQL marketplace y Compose DEV/PROD.',
+  stack: [
+    'Vite',
+    'Vanilla JS',
+    'Tailwind',
+    'keycloak-js',
+    'Node/Express',
+    'Keycloak',
+    'MySQL',
+    'Postgres',
+    'Socket.io',
+    'Cloudinary',
+    'Docker',
+  ],
+  demoUrl: 'https://dev-error404.devops.jala.edu/',
+  demoNote: 'Entorno DEV universitario — la disponibilidad depende de la infra de Jala.',
+} as const
+
+export const qatuArchitectureMap = {
+  title: "Arquitectura Q'atu",
+  subtitle: 'Capstone · Error404 / Jala University',
+  readOrder: 'Persona → Nginx → App → Identidad / Datos / Media',
+  platformLabel: 'App · Docker Compose',
+  toneLabels: {
+    fe: 'Frontend',
+    be: 'Backend',
+    edge: 'Entrada',
+    id: 'Identidad',
+    data: 'Datos',
+    ext: 'Externo',
+    local: 'Local',
+  },
+  legend: [
+    { tone: 'fe' as const, label: 'Frontend' },
+    { tone: 'be' as const, label: 'Backend' },
+    { tone: 'edge' as const, label: 'Entrada' },
+    { tone: 'id' as const, label: 'Identidad' },
+    { tone: 'data' as const, label: 'Datos' },
+    { tone: 'ext' as const, label: 'Externo' },
+  ],
+  serviceGroups: [
+    { id: 'identity', label: 'Identidad' },
+    { id: 'data', label: 'Datos' },
+    { id: 'media', label: 'Media' },
+  ],
+  nodes: [
+    {
+      id: 'users',
+      label: 'Usuario',
+      detail: 'Browser',
+      tone: 'ext' as const,
+      lane: 'person' as const,
+      role: 'Entra al marketplace desde el navegador.',
+    },
+    {
+      id: 'nginx',
+      label: 'Nginx',
+      detail: 'Proxy · static · /auth',
+      tone: 'edge' as const,
+      lane: 'entry' as const,
+      role: 'Recibe HTTPS y reparte al cliente, a la API y a Keycloak.',
+    },
+    {
+      id: 'client',
+      label: 'Cliente',
+      detail: 'Vite · MVVM · keycloak-js',
+      tone: 'fe' as const,
+      lane: 'app' as const,
+      role: 'UI multipage con shell de sesión único (Vanilla + Tailwind).',
+    },
+    {
+      id: 'api',
+      label: 'API',
+      detail: 'Express · Clean Arch · Socket.io',
+      tone: 'be' as const,
+      lane: 'app' as const,
+      role: 'REST + chat en vivo. Valida JWT (JWKS) y habla con MySQL / Cloudinary.',
+    },
+    {
+      id: 'keycloak',
+      label: 'Keycloak',
+      detail: 'OIDC',
+      tone: 'id' as const,
+      lane: 'services' as const,
+      group: 'identity',
+      role: 'Login, roles y tokens. Cliente público qatu-web.',
+    },
+    {
+      id: 'postgres',
+      label: 'Postgres',
+      detail: 'DB Keycloak',
+      tone: 'id' as const,
+      lane: 'services' as const,
+      group: 'identity',
+      role: 'Usuarios y credenciales del IdP.',
+    },
+    {
+      id: 'mysql',
+      label: 'MySQL',
+      detail: 'marketplace_db',
+      tone: 'data' as const,
+      lane: 'services' as const,
+      group: 'data',
+      role: 'Catálogo, carrito, pedidos, chat, favoritos y perfil local.',
+    },
+    {
+      id: 'cloudinary',
+      label: 'Cloudinary',
+      detail: 'Imágenes',
+      tone: 'ext' as const,
+      lane: 'services' as const,
+      group: 'media',
+      role: 'Archivos de imagen; en MySQL solo URL / public_id.',
+    },
+  ],
+} satisfies ArchitectureMap
+
+export const cobratickArchitectureMap = {
+  title: 'Arquitectura Cobratick',
+  subtitle: 'Producto en construcción · App Flutter ↔ Supabase',
+  readOrder: 'Prestamista → App → Local / Nube → WhatsApp · Tel (fuera)',
+  platformLabel: 'Borde de producto · App + Supabase',
+  toneLabels: {
+    fe: 'App',
+    be: 'Backend',
+    edge: 'Entrada',
+    id: 'Auth',
+    data: 'Datos',
+    ext: 'Externo',
+    local: 'Local',
+  },
+  legend: [
+    { tone: 'fe' as const, label: 'App' },
+    { tone: 'local' as const, label: 'Local' },
+    { tone: 'data' as const, label: 'Nube' },
+    { tone: 'ext' as const, label: 'Externo' },
+  ],
+  serviceGroups: [
+    { id: 'local', label: 'Demo local' },
+    { id: 'cloud', label: 'Nube' },
+    { id: 'external', label: 'Fuera del producto' },
+  ],
+  nodes: [
+    {
+      id: 'lender',
+      label: 'Prestamista',
+      detail: 'Usuario de la app',
+      tone: 'ext' as const,
+      lane: 'person' as const,
+      role: 'Opera cartera, clientes, cuotas y cobros desde el móvil.',
+    },
+    {
+      id: 'app',
+      label: 'App Flutter',
+      detail: 'Riverpod · go_router · UI features',
+      tone: 'fe' as const,
+      lane: 'app' as const,
+      role: 'UI del prestamista. AuthRepository y PortfolioRepository eligen nube o LocalStore según AppEnv.',
+    },
+    {
+      id: 'local',
+      label: 'LocalStore',
+      detail: 'SharedPreferences',
+      tone: 'local' as const,
+      lane: 'services' as const,
+      group: 'local',
+      role: 'Modo demo sin SUPABASE_URL / ANON_KEY. Mismas pantallas; no es sync offline del modo nube.',
+    },
+    {
+      id: 'supabase',
+      label: 'Supabase',
+      detail: 'Auth · Postgres · RLS',
+      tone: 'data' as const,
+      lane: 'services' as const,
+      group: 'cloud',
+      role: 'Con keys: login y cartera en nube (profiles, clients, loans, installments, payments). RLS por user_id.',
+    },
+    {
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      detail: 'url_launcher · wa.me',
+      tone: 'ext' as const,
+      lane: 'services' as const,
+      group: 'external',
+      role: 'Abre chat con mensaje; el prestamista envía a mano. Sin WhatsApp Business API.',
+    },
+    {
+      id: 'phone',
+      label: 'Marcador',
+      detail: 'url_launcher · tel:',
+      tone: 'ext' as const,
+      lane: 'services' as const,
+      group: 'external',
+      role: 'Abre el marcador del sistema. Fuera del borde de producto.',
+    },
+  ],
+} satisfies ArchitectureMap
 
 export const caseStudies: CaseStudy[] = [
   {
